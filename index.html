@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Plataforma Educacional Colaborativa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/_sdk/data_sdk.js"></script>
+    <script src="/_sdk/element_sdk.js"></script>
+    <!-- ===== CONFIGURAÇÃO TAILWIND ===== -->
+    <!--| Nome da cor | Código hexadecimal | Exemplo de uso                   |
+        | ----------- | ------------------ | -------------------------------- |
+        | `primary`   | `#B9FF66`          | `bg-primary` → fundo verde claro |
+        | `dark`      | `#191A23`          | `text-dark` → texto escuro       |
+        | `light`     | `#FFFFFF`          | `bg-light` → fundo branco        |-->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#B9FF66',
+                        dark: '#191A23',
+                        light: '#FFFFFF'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @view-transition { navigation: auto; }
+    </style>
+</head>
+
+<body class="h-full bg-light font-sans">
+    <div id="app" class="min-h-full flex flex-col">
+        <!-- Header -->
+        <header class="bg-white text-dark shadow-lg border-b-2 border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center">
+                        <h1 id="platform-name" class="text-2xl font-bold text-dark">Semente do Saber</h1>
+                    </div>
+                    <nav class="hidden md:flex space-x-6">
+                        <button onclick="showPage('home')" class="hover:text-primary transition-colors">Início</button>
+                        <button onclick="showPage('subjects')" class="hover:text-primary transition-colors">Disciplinas</button>
+                        <button onclick="showPage('forum')" class="hover:text-primary transition-colors">Fórum</button>
+                        <button onclick="showPage('materials')" class="hover:text-primary transition-colors">Materiais</button>
+                        <button onclick="showPage('faq')" class="hover:text-primary transition-colors">FAQ</button>
+                    </nav>
+                    <div class="flex items-center space-x-4">
+                        <div id="user-info" class="hidden"><span id="user-name" class="text-sm"></span>
+                            <button onclick="logout()" class="ml-2 text-primary hover:underline">Sair</button>
+                        </div>
+                        <button id="login-btn" onclick="showPage('login')" class="bg-dark text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors">Login</button>
+                    </div>
+                </div>
+                <!-- Mobile menu -->
+                <div class="md:hidden pb-4">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="showPage('home')" class="text-sm hover:text-primary">Início</button>
+                        <button onclick="showPage('subjects')" class="text-sm hover:text-primary">Disciplinas</button>
+                        <button onclick="showPage('forum')" class="text-sm hover:text-primary">Fórum</button>
+                        <button onclick="showPage('materials')" class="text-sm hover:text-primary">Materiais</button>
+                        <button onclick="showPage('faq')" class="text-sm hover:text-primary">FAQ</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <!-- Main Content -->
+        <main class="flex-1">
+            <!-- Home Page -->
+            <div id="home-page" class="page">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div class="text-center mb-12">
+                        <h2 id="welcome-message" class="text-4xl font-bold text-dark mb-4">Bem-vindo à nossa plataforma educacional!</h2>
+                        <p class="text-lg text-gray-600 max-w-2xl mx-auto">Conecte-se com professores e colegas, acesse conteúdos exclusivos e participe de discussões enriquecedoras.</p>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-8 mb-12">
+                        <div class="bg-primary border border-dark rounded-[2rem] p-8 text-center" style="border-width: 1px; border-bottom-width: 6px;">
+                            <div class="text-center mb-6"><span class="text-5xl">📚</span>
+                            </div>
+                            <h3 class="text-xl font-semibold text-dark mb-2">Disciplinas</h3>
+                            <p class="text-gray-800 mb-4">Acesse conteúdos organizados por matéria</p>
+                            <button onclick="showPage('subjects')" class="bg-dark text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors">Explorar</button>
+                        </div>
+                        <div class="bg-dark border border-dark rounded-[2rem] p-8 text-center" style="border-width: 1px; border-bottom-width: 6px;">
+                            <div class="text-center mb-6"><span class="text-5xl">💬</span>
+                            </div>
+                            <h3 class="text-xl font-semibold text-white mb-2">Fórum</h3>
+                            <p class="text-gray-300 mb-4">Participe de discussões com outros estudantes</p>
+                            <button onclick="showPage('forum')" class="bg-white text-dark px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">Participar</button>
+                        </div>
+                        <div class="bg-gray-100 border border-dark rounded-[2rem] p-8 text-center" style="border-width: 1px; border-bottom-width: 6px;">
+                            <div class="text-center mb-6"><span class="text-5xl">📄</span>
+                            </div>
+                            <h3 class="text-xl font-semibold text-dark mb-2">Materiais</h3>
+                            <p class="text-gray-600 mb-4">Links úteis e recursos de apoio</p>
+                            <button onclick="showPage('materials')" class="bg-dark text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors">Acessar</button>
+                        </div>
+                    </div>
+                    <!-- Notifications -->
+                    <div class="bg-primary bg-opacity-20 rounded-lg p-6">
+                        <h3 class="text-xl font-semibold text-dark mb-4">Notificações Recentes</h3>
+                        <div id="notifications-list">
+                            <div class="bg-light rounded-lg p-4 mb-3 border-l-4 border-primary">
+                                <p class="text-dark"><strong>Novo conteúdo:</strong> Material de Matemática adicionado</p>
+                                <p class="text-sm text-gray-600">Há 2 horas</p>
+                            </div>
+                            <div class="bg-light rounded-lg p-4 mb-3 border-l-4 border-primary">
+                                <p class="text-dark"><strong>Discussão:</strong> Nova pergunta no fórum de Física</p>
+                                <p class="text-sm text-gray-600">Há 5 horas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Login Page -->
+            <div id="login-page" class="page hidden">
+                <div class="max-w-md mx-auto px-4 py-16">
+                    <div class="bg-light rounded-lg shadow-xl p-8 border-2 border-primary">
+                        <h2 class="text-2xl font-bold text-dark text-center mb-6">Login</h2>
+                        <form id="login-form" onsubmit="handleLogin(event)">
+                            <div class="mb-4">
+                                <label for="login-email" class="block text-sm font-medium text-dark mb-2">Email</label>
+                                <input type="email" id="login-email" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            </div>
+                            <div class="mb-6">
+                                <label for="login-password" class="block text-sm font-medium text-dark mb-2">Senha</label>
+                                <input type="password" id="login-password" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            </div>
+                            <button type="submit" class="w-full bg-primary text-dark py-2 rounded-lg hover:bg-opacity-90 transition-colors font-semibold">Entrar</button>
+                        </form>
+                        <div class="mt-6 text-center">
+                            <p class="text-gray-600">Não tem conta?</p>
+                            <button onclick="showPage('register')" class="text-dark hover:underline font-semibold">Cadastre-se aqui</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Register Page -->
+            <div id="register-page" class="page hidden">
+                <div class="max-w-md mx-auto px-4 py-16">
+                    <div class="bg-light rounded-lg shadow-xl p-8 border-2 border-primary">
+                        <h2 class="text-2xl font-bold text-dark text-center mb-6">Cadastro</h2>
+                        <form id="register-form" onsubmit="handleRegister(event)">
+                            <div class="mb-4">
+                                <label for="register-name" class="block text-sm font-medium text-dark mb-2">Nome Completo</label>
+                                <input type="text" id="register-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            </div>
+                            <div class="mb-4">
+                                <label for="register-email" class="block text-sm font-medium text-dark mb-2">Email</label>
+                                <input type="email" id="register-email" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            </div>
+                            <div class="mb-4">
+                                <label for="register-role" class="block text-sm font-medium text-dark mb-2">Perfil</label>
+                                <select id="register-role" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                                    <option value="">Selecione seu perfil</option>
+                                    <option value="student">Aluno</option>
+                                    <option value="teacher">Professor</option>
+                                </select>
+                            </div>
+                            <div class="mb-6">
+                                <label for="register-password" class="block text-sm font-medium text-dark mb-2">Senha</label>
+                                <input type="password" id="register-password" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            </div>
+                            <button type="submit" class="w-full bg-primary text-dark py-2 rounded-lg hover:bg-opacity-90 transition-colors font-semibold">Cadastrar</button>
+                        </form>
+                        <div class="mt-6 text-center">
+                            <p class="text-gray-600">Já tem conta?</p>
+                            <button onclick="showPage('login')" class="text-dark hover:underline font-semibold">Faça login aqui</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Subjects Page -->
+            <div id="subjects-page" class="page hidden">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-3xl font-bold text-dark">Disciplinas</h2>
+                        <div id="teacher-controls" class="hidden">
+                            <button onclick="showAddContent()" class="bg-primary text-dark px-4 py-2 rounded-lg hover:bg-opacity-90 transition-colors">Adicionar Conteúdo</button>
+                        </div>
+                    </div>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-primary border border-dark rounded-[2rem] overflow-hidden" style="border-width: 1px; border-bottom-width: 6px;">
+                            <div class="p-6">
+                                <div class="text-center mb-4"><span class="text-4xl">🔢</span>
+                                </div>
+                                <h3 class="text-xl font-semibold text-dark mb-2">Matemática</h3>
+                                <p class="text-gray-800 mb-4">Álgebra, Geometria, Cálculo</p>
+                                <button onclick="showSubjectContent('matematica')" class="bg-dark text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors">Ver Conteúdos</button>
+                            </div>
+                        </div>
+                        <div class="bg-dark border border-dark rounded-[2rem] overflow-hidden" style="border-width: 1px; border-bottom-width: 6px;">
+                            <div class="p-6">
+                                <div class="text-center mb-4"><span class="text-4xl">⚛️</span>
+                                </div>
+                                <h3 class="text-xl font-semibold text-white mb-2">Física</h3>
+                                <p class="text-gray-300 mb-4">Mecânica, Termodinâmica, Óptica</p>
+                                <button onclick="showSubjectContent('fisica')" class="bg-white text-dark px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">Ver Conteúdos</button>
+                            </div>
+                        </div>
+                        <div class="bg-gray-100 border border-dark rounded-[2rem] overflow-hidden" style="border-width: 1px; border-bottom-width: 6px;">
+                            <div class="p-6">
+                                <div class="text-center mb-4"><span class="text-4xl">🧪</span>
+                                </div>
+                                <h3 class="text-xl font-semibold text-dark mb-2">Química</h3>
+                                <p class="text-gray-600 mb-4">Orgânica, Inorgânica, Físico-química</p>
+                                <button onclick="showSubjectContent('quimica')" class="bg-dark text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors">Ver Conteúdos</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Subject Content -->
+                    <div id="subject-content" class="hidden">
+                        <div class="bg-light rounded-lg shadow-lg p-6 border-2 border-primary">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 id="subject-title" class="text-2xl font-bold text-dark"></h3>
+                                <button onclick="hideSubjectContent()" class="text-gray-500 hover:text-dark">✕</button>
+                            </div>
+                            <div id="content-list" class="space-y-4"></div>
+                        </div>
+                    </div>
+                    <!-- Add Content Form -->
+                    <div id="add-content-form" class="hidden mt-8">
+                        <div class="bg-light rounded-lg shadow-lg p-6 border-2 border-primary">
+                            <h3 class="text-xl font-bold text-dark mb-4">Adicionar Novo Conteúdo</h3>
+                            <form onsubmit="handleAddContent(event)">
+                                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label for="content-subject" class="block text-sm font-medium text-dark mb-2">Disciplina</label>
+                                        <select id="content-subject" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary form-input">
+                                            <option value="">Selecione a disciplina</option>
+                                            <option value="matematica">Matemática</option>
+                                            <option value="fisica">Física</option>
+                                            <option value="quimica">Química</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="content-type" class="block text-sm font-medium text-dark mb-2">Tipo de Conteúdo</label>
+                                        <select id="content-type" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary form-input">
+                                            <option value="">Selecione o tipo</option>
+                                            <option value="material">📚 Material de Estudo</option>
+                                            <option value="assignment">📝 Tarefa/Atividade</option>
+                                            <option value="announcement">📢 Comunicado</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <label for="content-title" class="block text-sm font-medium text-dark mb-2">Título</label>
+                                    <input type="text" id="content-title" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary form-input">
+                                </div>
+                                <div class="mb-4">
+                                    <label for="content-text" class="block text-sm font-medium text-dark mb-2">Conteúdo</label>
+                                    <textarea id="content-text" rows="4" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary form-input"></textarea>
+                                </div>
+                                <!-- Assignment-specific fields -->
+                                <div id="assignment-fields" class="hidden mb-4 p-4 bg-red-50 rounded-lg border border-red-200">
+                                    <h4 class="font-semibold text-dark mb-3">⚙️ Configurações da Tarefa</h4>
+                                    <div class="grid md:grid-cols-3 gap-4">
+                                        <div>
+                                            <label for="due-date" class="block text-sm font-medium text-dark mb-2">Data de Entrega</label>
+                                            <input type="datetime-local" id="due-date" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary form-input">
+                                        </div>
+                                        <div>
+                                            <label for="max-points" class="block text-sm font-medium text-dark mb-2">Pontuação Máxima</label>
+                                            <input type="number" id="max-points" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary form-input">
+                                        </div>
+                                        <div>
+                                            <label for="submission-type" class="block text-sm font-medium text-dark mb-2">Tipo de Entrega</label>
+                                            <select id="submission-type" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary form-input">
+                                                <option value="text">Texto</option>
+                                                <option value="file">Arquivo</option>
+                                                <option value="both">Texto e Arquivo</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Attachments section -->
+                                <div class="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                                    <h4 class="font-semibold text-dark mb-3">📎 Anexos</h4>
+                                    <div class="grid md:grid-cols-2 gap-4 mb-3">
+                                        <div>
+                                            <label for="attachment-name" class="block text-sm font-medium text-dark mb-2">Nome do Arquivo</label>
+                                            <input type="text" id="attachment-name" placeholder="Ex: Lista de Exercícios" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary form-input">
+                                        </div>
+                                        <div>
+                                            <label for="attachment-url" class="block text-sm font-medium text-dark mb-2">Link do Arquivo</label>
+                                            <input type="url" id="attachment-url" placeholder="https://..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary form-input">
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="addAttachment()" class="bg-primary text-dark px-4 py-2 rounded-lg hover:bg-opacity-90 transition-colors text-sm"> + Adicionar Anexo </button>
+                                    <div id="attachments-list" class="mt-3 space-y-2"></div>
+                                </div>
+                                <div class="flex gap-4">
+                                    <button type="submit" class="bg-primary text-dark px-6 py-2 rounded-lg hover:bg-opacity-90 transition-colors hover-scale">Publicar</button>
+                                    <button type="button" onclick="hideAddContent()" class="bg-gray-300 text-dark px-6 py-2 rounded-lg hover:bg-gray-400 transition-colors">Cancelar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Forum Page -->
+            <div id="forum-page" class="page hidden">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-3xl font-bold text-dark">Fórum de Discussões</h2>
+                        <button onclick="showNewTopic()" class="bg-primary text-dark px-4 py-2 rounded-lg hover:bg-opacity-90 transition-colors">Nova Discussão</button>
+                    </div>
+                    <!-- New Topic Form -->
+                    <div id="new-topic-form" class="hidden mb-8">
+                        <div class="bg-light rounded-lg shadow-lg p-6 border-2 border-primary">
+                            <h3 class="text-xl font-bold text-dark mb-4">Iniciar Nova Discussão</h3>
+                            <form onsubmit="handleNewTopic(event)">
+                                <div class="mb-4">
+                                    <label for="topic-title" class="block text-sm font-medium text-dark mb-2">Título da Discussão</label>
+                                    <input type="text" id="topic-title" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                                </div>
+                                <div class="mb-4">
+                                    <label for="topic-content" class="block text-sm font-medium text-dark mb-2">Sua pergunta ou comentário</label>
+                                    <textarea id="topic-content" rows="4" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+                                </div>
+                                <div class="flex gap-4">
+                                    <button type="submit" class="bg-primary text-dark px-6 py-2 rounded-lg hover:bg-opacity-90 transition-colors">Publicar</button>
+                                    <button type="button" onclick="hideNewTopic()" class="bg-gray-300 text-dark px-6 py-2 rounded-lg hover:bg-gray-400 transition-colors">Cancelar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <!-- Forum Topics -->
+                    <div id="forum-topics" class="space-y-6"></div>
+                </div>
+            </div>
+            <!-- Materials Page -->
+            <div id="materials-page" class="page hidden">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <h2 class="text-3xl font-bold text-dark mb-8">Materiais de Apoio</h2>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="bg-primary border border-dark rounded-[2rem] p-6" style="border-width: 1px; border-bottom-width: 6px;">
+                            <div class="text-center mb-4"><span class="text-4xl">🔗</span>
+                            </div>
+                            <h3 class="text-xl font-semibold text-dark mb-4">Links Úteis</h3>
+                            <ul class="space-y-3">
+                                <li><a href="https://www.khanacademy.org" target="_blank" rel="noopener noreferrer" class="text-dark hover:underline">Khan Academy - Cursos gratuitos</a></li>
+                                <li><a href="https://www.coursera.org" target="_blank" rel="noopener noreferrer" class="text-dark hover:underline">Coursera - Cursos universitários</a></li>
+                                <li><a href="https://www.edx.org" target="_blank" rel="noopener noreferrer" class="text-dark hover:underline">edX - Educação online</a></li>
+                                <li><a href="https://www.youtube.com/education" target="_blank" rel="noopener noreferrer" class="text-dark hover:underline">YouTube Education</a></li>
+                                <li><a href="https://www.ted.com/talks" target="_blank" rel="noopener noreferrer" class="text-dark hover:underline">TED Talks - Palestras inspiradoras</a></li>
+                            </ul>
+                        </div>
+                        <div class="bg-dark border border-dark rounded-[2rem] p-6" style="border-width: 1px; border-bottom-width: 6px;">
+                            <div class="text-center mb-4"><span class="text-4xl">🛠️</span>
+                            </div>
+                            <h3 class="text-xl font-semibold text-white mb-4">Ferramentas</h3>
+                            <ul class="space-y-3">
+                                <li><a href="https://www.geogebra.org" target="_blank" rel="noopener noreferrer" class="text-white hover:underline">GeoGebra - Matemática interativa</a></li>
+                                <li><a href="https://www.wolframalpha.com" target="_blank" rel="noopener noreferrer" class="text-white hover:underline">Wolfram Alpha - Calculadora avançada</a></li>
+                                <li><a href="https://phet.colorado.edu" target="_blank" rel="noopener noreferrer" class="text-white hover:underline">PhET - Simulações de Física</a></li>
+                                <li><a href="https://www.chemsketch.com" target="_blank" rel="noopener noreferrer" class="text-white hover:underline">ChemSketch - Estruturas químicas</a></li>
+                                <li><a href="https://www.desmos.com" target="_blank" rel="noopener noreferrer" class="text-white hover:underline">Desmos - Calculadora gráfica</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mt-8 bg-gray-100 border border-dark rounded-[2rem] p-6" style="border-width: 1px; border-bottom-width: 6px;">
+                        <div class="text-center mb-4"><span class="text-4xl">📖</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-dark mb-4">Biblioteca Digital</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b-2 border-dark">
+                                        <th class="text-left py-3 px-4 text-dark">Material</th>
+                                        <th class="text-left py-3 px-4 text-dark">Disciplina</th>
+                                        <th class="text-left py-3 px-4 text-dark">Tipo</th>
+                                        <th class="text-left py-3 px-4 text-dark">Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-gray-300">
+                                        <td class="py-3 px-4">Apostila de Cálculo I</td>
+                                        <td class="py-3 px-4">Matemática</td>
+                                        <td class="py-3 px-4">PDF</td>
+                                        <td class="py-3 px-4">
+                                            <button class="text-dark hover:underline">Download</button>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-gray-300">
+                                        <td class="py-3 px-4">Exercícios de Mecânica</td>
+                                        <td class="py-3 px-4">Física</td>
+                                        <td class="py-3 px-4">PDF</td>
+                                        <td class="py-3 px-4">
+                                            <button class="text-dark hover:underline">Download</button>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-gray-300">
+                                        <td class="py-3 px-4">Tabela Periódica Interativa</td>
+                                        <td class="py-3 px-4">Química</td>
+                                        <td class="py-3 px-4">Link</td>
+                                        <td class="py-3 px-4">
+                                            <button class="text-dark hover:underline">Acessar</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- FAQ Page -->
+            <div id="faq-page" class="page hidden">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <h2 class="text-3xl font-bold text-dark mb-8">Perguntas Frequentes (FAQ)</h2>
+                    <div class="space-y-4">
+                        <div class="bg-primary border border-dark rounded-[2rem] overflow-hidden" style="border-width: 1px; border-bottom-width: 6px;">
+                            <button onclick="toggleFaq(1)" class="w-full text-left p-6 bg-dark hover:bg-gray-800 transition-colors">
+                                <h3 class="text-lg font-semibold text-white">Como faço para me cadastrar na plataforma?</h3></button>
+                            <div id="faq-1" class="hidden p-6 border-t border-dark">
+                                <p class="text-gray-800">Para se cadastrar, clique no botão "Login" no canto superior direito e depois em "Cadastre-se aqui". Preencha seus dados e escolha se você é aluno ou professor.</p>
+                            </div>
+                        </div>
+                        <div class="bg-primary border border-dark rounded-[2rem] overflow-hidden" style="border-width: 1px; border-bottom-width: 6px;">
+                            <button onclick="toggleFaq(2)" class="w-full text-left p-6 bg-dark hover:bg-gray-800 transition-colors">
+                                <h3 class="text-lg font-semibold text-white">Como posso acessar os materiais das disciplinas?</h3></button>
+                            <div id="faq-2" class="hidden p-6 border-t border-dark">
+                                <p class="text-gray-800">Após fazer login, vá para a seção "Disciplinas" e clique em "Ver Conteúdos" na matéria desejada. Lá você encontrará todos os materiais postados pelos professores.</p>
+                            </div>
+                        </div>
+                        <div class="bg-primary border border-dark rounded-[2rem] overflow-hidden" style="border-width: 1px; border-bottom-width: 6px;">
+                            <button onclick="toggleFaq(3)" class="w-full text-left p-6 bg-dark hover:bg-gray-800 transition-colors">
+                                <h3 class="text-lg font-semibold text-white">Como participar das discussões no fórum?</h3></button>
+                            <div id="faq-3" class="hidden p-6 border-t border-dark">
+                                <p class="text-gray-800">Acesse a seção "Fórum" e clique em "Nova Discussão" para iniciar um tópico, ou clique em discussões existentes para participar com comentários.</p>
+                            </div>
+                        </div>
+                        <div class="bg-primary border border-dark rounded-[2rem] overflow-hidden" style="border-width: 1px; border-bottom-width: 6px;">
+                            <button onclick="toggleFaq(4)" class="w-full text-left p-6 bg-dark hover:bg-gray-800 transition-colors">
+                                <h3 class="text-lg font-semibold text-white">Professores podem adicionar conteúdo?</h3></button>
+                            <div id="faq-4" class="hidden p-6 border-t border-dark">
+                                <p class="text-gray-800">Sim! Professores cadastrados têm acesso ao botão "Adicionar Conteúdo" na seção de disciplinas, onde podem postar materiais e atividades.</p>
+                            </div>
+                        </div>
+                        <div class="bg-primary border border-dark rounded-[2rem] overflow-hidden" style="border-width: 1px; border-bottom-width: 6px;">
+                            <button onclick="toggleFaq(5)" class="w-full text-left p-6 bg-dark hover:bg-gray-800 transition-colors">
+                                <h3 class="text-lg font-semibold text-white">Como recebo notificações de novos conteúdos?</h3></button>
+                            <div id="faq-5" class="hidden p-6 border-t border-dark">
+                                <p class="text-gray-800">As notificações aparecem na página inicial quando você faz login. Elas mostram novos conteúdos, discussões e atividades relevantes.</p>
+                            </div>
+                        </div>
+                        <div class="bg-primary border border-dark rounded-[2rem] overflow-hidden" style="border-width: 1px; border-bottom-width: 6px;">
+                            <button onclick="toggleFaq(6)" class="w-full text-left p-6 bg-dark hover:bg-gray-800 transition-colors">
+                                <h3 class="text-lg font-semibold text-white">A plataforma funciona no celular?</h3></button>
+                            <div id="faq-6" class="hidden p-6 border-t border-dark">
+                                <p class="text-gray-800">Sim! A plataforma é totalmente responsiva e funciona perfeitamente em smartphones e tablets, adaptando-se automaticamente ao tamanho da tela.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <!-- Footer -->
+        <footer class="bg-dark text-light py-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <p id="footer-text">© 2024 Plataforma Educacional</p>
+            </div>
+        </footer>
+    </div>
+    <!-- ===== JAVASCRIPT - LÓGICA DA APLICAÇÃO ===== 
+    roda um código inline, geralmente de proteção (Cloudflare) ou configuração automática -->
+    
+    <script src="script.js"></script>
+    <script>
+        (function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'991b2a3d1493f610',t:'MTc2MDk5MTA5My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();
+    </script>
+</body>
+
+</html>
